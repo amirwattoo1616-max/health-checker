@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amiracle - Website Health Check by Muhammad AMIR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/framer-motion@11.0.8/dist/framer-motion.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            'poppins': ['Poppins', 'sans-serif']
+          },
+          colors: {
+            'brand-primary': '#00FF95',
+            'brand-secondary': '#004430',
+            'brand-bg': '#0A1A15'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #0A1A15 0%, #004430 50%, #0A1A15 100%);
+      min-height: 100vh;
+    }
+
+    .glassmorphism {
+      background: rgba(0, 68, 48, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 255, 149, 0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00FF95, #004430);
+      color: black;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(0, 255, 149, 0.5);
+    }
+
+    .btn-secondary {
+      border: 1px solid #00FF95;
+      color: #00FF95;
+      background: transparent;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 255, 149, 0.1);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(55, 65, 81, 1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00FF95, #004430);
+      transition: width 0.3s ease;
+    }
+
+    .score-gauge {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip {
+      position: absolute;
+      background: #004430;
+      border: 1px solid rgba(0, 255, 149, 0.3);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      color: white;
+      max-width: 250px;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .tooltip.show {
+      opacity: 1;
+    }
+
+    .animate-spin {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-pulse {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .animate-fadeIn {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .flex {
+      display: flex;
+    }
+
+    .inline-flex {
+      display: inline-flex;
+    }
+
+    .grid {
+      display: grid;
+    }
+
+    .items-center {
+      align-items: center;
+    }
+
+    .justify-center {
+      justify-content: center;
+    }
+
+    .justify-between {
+      justify-content: space-between;
+    }
+
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .gap-8 { gap: 2rem; }
+
+    .p-2 { padding: 0.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-8 { padding: 2rem; }
+
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .px-8 { padding-left: 2rem; padding-right: 2rem; }
+
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+
+    .m-2 { margin: 0.5rem; }
+    .m-4 { margin: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .mb-8 { margin-bottom: 2rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mt-6 { margin-top: 1.5rem; }
+    .mt-8 { margin-top: 2rem; }
+
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-4xl { max-width: 56rem; }
+    .max-w-6xl { max-width: 72rem; }
+
+    .text-center { text-align: center; }
+    .text-sm { font-size: 0.875rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-xl { font-size: 1.25rem; }
+    .text-2xl { font-size: 1.5rem; }
+    .text-3xl { font-size: 1.875rem; }
+    .text-4xl { font-size: 2.25rem; }
+
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+
+    .text-white { color: white; }
+    .text-gray-300 { color: #d1d5db; }
+    .text-gray-400 { color: #9ca3af; }
+    .text-gray-500 { color: #6b7280; }
+    .text-green-400 { color: #34d399; }
+    .text-yellow-400 { color: #fbbf24; }
+    .text-orange-400 { color: #fb923c; }
+    .text-red-400 { color: #f87171; }
+
+    .bg-gray-700 { background-color: #374151; }
+    .bg-gray-600 { background-color: #4b5563; }
+    .bg-yellow-500 { background-color: #eab308; }
+    .bg-red-500 { background-color: #ef4444; }
+
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border-width: 1px; }
+    .border-red-400 { border-color: #f87171; }
+
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+
+    .transition-all { transition: all 0.3s ease; }
+    .duration-200 { transition-duration: 200ms; }
+    .duration-300 { transition-duration: 300ms; }
+
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; }
+
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-6 > * + * { margin-top: 1.5rem; }
+    .space-y-8 > * + * { margin-top: 2rem; }
+
+    @media (min-width: 768px) {
+      .md\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\\:flex { display: flex; }
+      .md\\:hidden { display: none; }
+    }
+
+    @media (min-width: 1024px) {
+      .lg\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lg\\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .sm\\:flex-row { flex-direction: row; }
+      .sm\\:flex-col { flex-direction: column; }
+    }
+
+    input, textarea {
+      background: rgba(10, 26, 21, 0.5);
+      border: 1px solid rgba(0, 255, 149, 0.3);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #00FF95;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body class="text-white min-h-screen">
+  <!-- Header -->
+  <header class="border-b border-opacity-20" style="border-color: #00FF95; background: rgba(10, 26, 21, 0.8); backdrop-filter: blur(10px);">
+    <div class="max-w-6xl mx-auto px-6 py-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="resetApp()">
+          <div class="w-12 h-12 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #00FF95, #004430);">
+            <span class="text-2xl font-bold text-black">A</span>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold" style="background: linear-gradient(135deg, #00FF95, white); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+              Amiracle
+            </h1>
+            <p class="text-sm text-gray-400">Website Health Check</p>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center gap-6">
+          <span style="color: #00FF95;" class="font-semibold">Professional Analysis</span>
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full animate-pulse" style="background-color: #00FF95;"></div>
+            <span class="text-sm text-gray-400">Real-time Results</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Diagnostic Form -->
+    <div id="diagnosticForm" class="animate-fadeIn">
+      <div class="max-w-4xl mx-auto">
+        <!-- Progress Header -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-3xl font-bold" style="color: #00FF95;">Website Health Check</h2>
+            <span class="text-sm text-gray-400" id="sectionCounter">
+              Section 1 of 4
+            </span>
+          </div>
+          <div class="progress-bar mb-2">
+            <div class="progress-fill" id="progressFill" style="width: 25%;"></div>
+          </div>
+          <p class="text-sm text-gray-400">
+            Answer all questions to get your personalized report
+          </p>
+        </div>
+
+        <!-- Section Content -->
+        <div class="glassmorphism rounded-2xl p-8">
+          <!-- Section Header -->
+          <div class="text-center mb-8" id="sectionHeader">
+            <div class="text-6xl mb-4" id="sectionIcon">⚡</div>
+            <h3 class="text-2xl font-bold mb-2" style="color: #00FF95;" id="sectionTitle">Performance</h3>
+            <p class="text-gray-400" id="sectionDescription">Speed and loading optimization</p>
+          </div>
+
+          <!-- Questions -->
+          <div class="space-y-6" id="questionsContainer">
+            <!-- Questions will be populated by JavaScript -->
+          </div>
+
+          <!-- Navigation -->
+          <div class="flex justify-between mt-8">
+            <button id="prevBtn" class="btn-secondary" onclick="previousSection()" disabled>
+              ← Previous
+            </button>
+            <button id="nextBtn" class="btn-primary" onclick="nextSection()" disabled>
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div id="resultsPanel" class="hidden animate-fadeIn">
+      <div class="max-w-6xl mx-auto space-y-8">
+        <!-- Header -->
+        <div class="text-center">
+          <h2 class="text-4xl font-bold mb-4" style="color: #00FF95;">Your Website Health Report</h2>
+          <p class="text-gray-400 text-lg">Here's how your website performs across key areas</p>
+        </div>
+
+        <!-- Overall Score -->
+        <div class="glassmorphism rounded-2xl p-8 text-center">
+          <h3 class="text-2xl font-semibold mb-6">Overall Health Score</h3>
+          <div class="flex justify-center mb-6">
+            <div class="score-gauge" id="overallScoreGauge"></div>
+          </div>
+          <div class="text-2xl font-bold" id="overallScoreLevel" style="color: #00FF95;">Excellent</div>
+        </div>
+
+        <!-- Section Scores -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="sectionScores">
+          <!-- Section scores will be populated by JavaScript -->
+        </div>
+
+        <!-- Recommendations Preview -->
+        <div class="glassmorphism rounded-2xl p-8">
+          <div class="text-center mb-8">
+            <h3 class="text-2xl font-bold mb-2" style="color: #00FF95;">Professional Recommendations</h3>
+            <p class="text-gray-400">Prioritized action items to improve your website's performance</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="recommendationsGrid">
+            <!-- Recommendations will be populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Unlock Full Report -->
+        <div class="glassmorphism rounded-2xl p-8 text-center" style="background: linear-gradient(135deg, rgba(0, 255, 149, 0.1), rgba(0, 68, 48, 0.1));">
+          <h3 class="text-2xl font-bold mb-4" style="color: #00FF95;">Get Your Complete Report</h3>
+          <p class="text-gray-300 mb-6 max-w-2xl mx-auto">
+            Unlock detailed recommendations, action items, and a beautifully formatted PDF report 
+            with professional branding. Get specific steps to improve your website's performance.
+          </p>
+          <button class="btn-primary text-lg px-8 py-3" onclick="showUserInfoForm()">
+            Unlock Full Report 🚀
+          </button>
+          <p class="text-sm text-gray-500 mt-4">Free • No credit card required • Instant download</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Info Form -->
+    <div id="userInfoForm" class="hidden animate-fadeIn">
+      <div class="max-w-2xl mx-auto">
+        <div class="glassmorphism rounded-2xl p-8">
+          <!-- Header -->
+          <div class="text-center mb-8">
+            <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center" style="background: linear-gradient(135deg, #00FF95, #004430);">
+              <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              </svg>
+            </div>
+            <h2 class="text-3xl font-bold mb-2" style="color: #00FF95;">Unlock Your Complete Report</h2>
+            <p class="text-gray-400">Enter your details to receive your personalized website health report</p>
+          </div>
+
+          <!-- Form -->
+          <form id="contactForm" class="space-y-6" onsubmit="submitForm(event)">
+            <div>
+              <label class="flex items-center gap-2 text-sm font-medium mb-2">
+                <svg class="w-4 h-4" style="color: #00FF95;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+                Full Name
+              </label>
+              <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+              <div class="text-red-400 text-sm mt-1 hidden" id="nameError"></div>
+            </div>
+
+            <div>
+              <label class="flex items-center gap-2 text-sm font-medium mb-2">
+                <svg class="w-4 h-4" style="color: #00FF95;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                Email Address
+              </label>
+              <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+              <div class="text-red-400 text-sm mt-1 hidden" id="emailError"></div>
+            </div>
+
+            <div>
+              <label class="flex items-center gap-2 text-sm font-medium mb-2">
+                <svg class="w-4 h-4" style="color: #00FF95;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9"></path>
+                </svg>
+                Website URL
+              </label>
+              <input type="url" id="website" name="website" placeholder="https://yourwebsite.com" required>
+              <div class="text-red-400 text-sm mt-1 hidden" id="websiteError"></div>
+            </div>
+
+            <!-- Privacy Notice -->
+            <div class="glassmorphism rounded-lg p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <svg class="w-4 h-4" style="color: #00FF95;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+                <span class="text-sm font-medium" style="color: #00FF95;">Privacy Protected</span>
+              </div>
+              <p class="text-xs text-gray-400">
+                Your information is secure and will only be used to generate your personalized report. 
+                We never share your data with third parties.
+              </p>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center">
+              <button type="submit" class="btn-primary w-full text-lg py-4" id="submitBtn">
+                Generate My Report 🚀
+              </button>
+              <p class="text-xs text-gray-500 mt-3">Instant download • No spam • Free forever</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Complete Screen -->
+    <div id="completeScreen" class="hidden animate-fadeIn">
+      <div class="text-center max-w-2xl mx-auto">
+        <div class="glassmorphism rounded-2xl p-8">
+          <div class="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style="background-color: #00FF95;">
+            <span class="text-3xl text-black">✓</span>
+          </div>
+          
+          <h2 class="text-3xl font-bold mb-4" style="color: #00FF95;">Report Generated Successfully!</h2>
+          
+          <p class="text-gray-300 mb-8">
+            Your comprehensive website health check report is ready. Download your branded PDF report with detailed recommendations and action items.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button class="btn-primary" onclick="downloadPDF()">Download PDF Report</button>
+            <button class="btn-secondary" onclick="startOver()">Start New Check</button>
+          </div>
+
+          <!-- Contact Links -->
+          <div class="mt-8 pt-6 border-t border-gray-600">
+            <h3 class="text-lg font-semibold mb-4" style="color: #00FF95;">Connect with Muhammad AMIR</h3>
+            <div class="flex justify-center gap-4 flex-wrap">
+              <a href="https://api.whatsapp.com/send/?phone=923287952799&text=Hi+AMiR%2C+I+just+visited+your+portfolio+and+I%27m+interested+in+working+with+you.+Let%27s+talk%21&type=phone_number&app_absent=0" 
+                 target="_blank" class="btn-secondary text-sm px-4 py-2">
+                📱 WhatsApp
+              </a>
+              <a href="https://www.linkedin.com/in/amir-jahangir-a142ab2b8/" 
+                 target="_blank" class="btn-secondary text-sm px-4 py-2">
+                💼 LinkedIn
+              </a>
+              <a href="https://amirjahangir.online" 
+                 target="_blank" class="btn-secondary text-sm px-4 py-2">
+                🌐 Portfolio
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="hidden animate-fadeIn">
+      <div class="max-w-7xl mx-auto">
+        <!-- Admin Header -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h1 class="text-4xl font-bold mb-2" style="color: #00FF95;">Admin Dashboard</h1>
+              <p class="text-gray-400">Manage website health check submissions</p>
+            </div>
+            <div class="flex gap-4">
+              <button onclick="clearAllSubmissions()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-all">
+                🗑️ Clear All
+              </button>
+              <button onclick="resetApp()" class="btn-secondary">
+                ← Back to App
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" id="adminStats">
+            <!-- Stats will be populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Submissions List -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div>
+            <h2 class="text-2xl font-semibold mb-4">Submissions</h2>
+            <div class="space-y-3 max-h-96 overflow-y-auto" id="submissionsList">
+              <!-- Submissions will be populated by JavaScript -->
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-semibold mb-4">Submission Details</h2>
+            <div id="submissionDetails" class="glassmorphism rounded-xl p-8 text-center">
+              <svg class="mx-auto mb-4" style="color: #00FF95;" width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+              <h3 class="text-xl font-semibold mb-2">Select a Submission</h3>
+              <p class="text-gray-400">Click on a submission from the list to view detailed information.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Initialize EmailJS
+    emailjs.init("YOUR_EMAILJS_USER_ID"); // Replace with your EmailJS user ID
+
+    // Application state
+    let currentSection = 0;
+    let answers = {};
+    let scores = { performance: 0, security: 0, seo: 0, ux: 0 };
+    let submission = null;
+    let selectedSubmission = null;
+
+    // Section data
+    const sections = [
+      {
+        id: 'performance',
+        title: 'Performance',
+        icon: '⚡',
+        description: 'Speed and loading optimization',
+        questions: [
+          { id: 'p1', text: 'Does your website load in under 3 seconds?', tooltip: 'Page speed is crucial for user experience and SEO rankings' },
+          { id: 'p2', text: 'Are your images optimized and compressed?', tooltip: 'Optimized images can reduce load times by up to 80%' },
+          { id: 'p3', text: 'Do you use a Content Delivery Network (CDN)?', tooltip: 'CDNs distribute content globally for faster loading' },
+          { id: 'p4', text: 'Is your website code minified and compressed?', tooltip: 'Minification removes unnecessary characters from code' },
+          { id: 'p5', text: 'Do you have caching mechanisms in place?', tooltip: 'Caching stores frequently accessed data for quick retrieval' }
+        ]
+      },
+      {
+        id: 'security',
+        title: 'Security',
+        icon: '🛡️',
+        description: 'Protection and vulnerability assessment',
+        questions: [
+          { id: 's1', text: 'Do you have an SSL certificate installed?', tooltip: 'SSL encrypts data between your site and visitors' },
+          { id: 's2', text: 'Are your WordPress core and plugins updated?', tooltip: 'Updates often include critical security patches' },
+          { id: 's3', text: 'Do you have a security plugin installed?', tooltip: 'Security plugins provide additional protection layers' },
+          { id: 's4', text: 'Are you using strong, unique passwords?', tooltip: 'Weak passwords are the #1 cause of security breaches' },
+          { id: 's5', text: 'Do you have regular security backups?', tooltip: 'Backups ensure you can recover from security incidents' }
+        ]
+      },
+      {
+        id: 'seo',
+        title: 'SEO',
+        icon: '📈',
+        description: 'Search engine optimization',
+        questions: [
+          { id: 'seo1', text: 'Are your page titles and meta descriptions optimized?', tooltip: 'These elements are crucial for search rankings' },
+          { id: 'seo2', text: 'Do you have clean, descriptive URLs?', tooltip: 'Clean URLs improve both SEO and user experience' },
+          { id: 'seo3', text: 'Is your website mobile-friendly?', tooltip: 'Google prioritizes mobile-friendly sites in search results' },
+          { id: 'seo4', text: 'Do you have an XML sitemap?', tooltip: 'Sitemaps help search engines index your content' },
+          { id: 'seo5', text: 'Are you using structured data markup?', tooltip: 'Structured data helps search engines understand your content' }
+        ]
+      },
+      {
+        id: 'ux',
+        title: 'User Experience',
+        icon: '🎨',
+        description: 'Design and usability evaluation',
+        questions: [
+          { id: 'ux1', text: 'Is your website navigation intuitive and clear?', tooltip: 'Good navigation keeps visitors engaged longer' },
+          { id: 'ux2', text: 'Are your call-to-action buttons prominent?', tooltip: 'Clear CTAs guide users toward desired actions' },
+          { id: 'ux3', text: 'Is your content readable and well-formatted?', tooltip: 'Good typography and spacing improve readability' },
+          { id: 'ux4', text: 'Does your website work well on all devices?', tooltip: 'Responsive design ensures consistent experience across devices' },
+          { id: 'ux5', text: 'Do you have contact information easily accessible?', tooltip: 'Easy contact builds trust and credibility' }
+        ]
+      }
+    ];
+
+    // Recommendations data
+    const recommendations = {
+      performance: {
+        low: [
+          'Optimize images using WebP format and compression',
+          'Implement browser caching for static resources',
+          'Minify CSS and JavaScript files',
+          'Use a Content Delivery Network (CDN)'
+        ],
+        medium: [
+          'Enable Gzip compression',
+          'Optimize database queries',
+          'Remove unused plugins and themes'
+        ],
+        high: [
+          'Consider implementing HTTP/2',
+          'Monitor Core Web Vitals regularly'
+        ]
+      },
+      security: {
+        low: [
+          'Install and configure an SSL certificate',
+          'Update WordPress core and all plugins',
+          'Install a reputable security plugin',
+          'Use strong, unique passwords for all accounts'
+        ],
+        medium: [
+          'Enable two-factor authentication',
+          'Set up automated security backups',
+          'Hide WordPress version information'
+        ],
+        high: [
+          'Implement security headers',
+          'Regular security audits and monitoring'
+        ]
+      },
+      seo: {
+        low: [
+          'Optimize meta titles and descriptions',
+          'Create and submit XML sitemap',
+          'Ensure mobile responsiveness',
+          'Fix broken links and 404 errors'
+        ],
+        medium: [
+          'Implement structured data markup',
+          'Optimize internal linking structure',
+          'Improve page loading speed'
+        ],
+        high: [
+          'Create high-quality, regular content',
+          'Build authoritative backlinks'
+        ]
+      },
+      ux: {
+        low: [
+          'Simplify navigation structure',
+          'Make contact information easily accessible',
+          'Ensure mobile-friendly design',
+          'Improve page readability and typography'
+        ],
+        medium: [
+          'Add clear call-to-action buttons',
+          'Implement search functionality',
+          'Optimize form usability'
+        ],
+        high: [
+          'A/B test key user interactions',
+          'Implement user feedback systems'
+        ]
+      }
+    };
+
+    // Utility functions
+    function getScoreColor(score) {
+      if (score >= 80) return '#00FF95';
+      if (score >= 60) return '#fbbf24';
+      if (score >= 40) return '#fb923c';
+      return '#f87171';
+    }
+
+    function getScoreLevel(score) {
+      if (score >= 80) return 'Excellent';
+      if (score >= 60) return 'Good';
+      if (score >= 40) return 'Fair';
+      return 'Needs Improvement';
+    }
+
+    function getScoreBg(score) {
+      if (score >= 80) return 'rgba(0, 255, 149, 0.2)';
+      if (score >= 60) return 'rgba(251, 191, 36, 0.2)';
+      return 'rgba(248, 113, 113, 0.2)';
+    }
+
+    function getPriorityLevel(score) {
+      if (score < 40) return { level: 'High Priority', color: '#f87171' };
+      if (score < 80) return { level: 'Medium Priority', color: '#fbbf24' };
+      return { level: 'Low Priority', color: '#00FF95' };
+    }
+
+    function getRecommendationsForScore(score, sectionKey) {
+      const sectionRecs = recommendations[sectionKey];
+      if (score < 40) return sectionRecs.low;
+      if (score < 80) return sectionRecs.medium;
+      return sectionRecs.high;
+    }
+
+    // Storage functions
+    function saveSubmission(submissionData) {
+      try {
+        const existing = getSubmissions();
+        const updated = [...existing, submissionData];
+        localStorage.setItem('amiracle_submissions', JSON.stringify(updated));
+      } catch (error) {
+        console.error('Failed to save submission:', error);
+      }
+    }
+
+    function getSubmissions() {
+      try {
+        const stored = localStorage.getItem('amiracle_submissions');
+        return stored ? JSON.parse(stored) : [];
+      } catch (error) {
+        console.error('Failed to load submissions:', error);
+        return [];
+      }
+    }
+
+    function clearAllSubmissions() {
+      if (confirm('Are you sure you want to delete all submissions? This action cannot be undone.')) {
+        try {
+          localStorage.removeItem('amiracle_submissions');
+          showToast('All submissions cleared', 'All data has been permanently deleted.');
+          loadAdminPanel();
+        } catch (error) {
+          console.error('Failed to clear submissions:', error);
+        }
+      }
+    }
+
+    // UI functions
+    function showSection(sectionName) {
+      const sections = ['diagnosticForm', 'resultsPanel', 'userInfoForm', 'completeScreen', 'adminPanel'];
+      sections.forEach(section => {
+        const element = document.getElementById(section);
+        if (element) {
+          if (section === sectionName) {
+            element.classList.remove('hidden');
+            element.classList.add('animate-fadeIn');
+          } else {
+            element.classList.add('hidden');
+            element.classList.remove('animate-fadeIn');
+          }
+        }
+      });
+    }
+
+    function showToast(title, description) {
+      // Simple toast implementation
+      const toast = document.createElement('div');
+      toast.className = 'fixed top-4 right-4 glassmorphism rounded-lg p-4 z-50 animate-fadeIn';
+      toast.innerHTML = `
+        <h4 class="font-semibold" style="color: #00FF95;">${title}</h4>
+        <p class="text-sm text-gray-300">${description}</p>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        document.body.removeChild(toast);
+      }, 3000);
+    }
+
+    // Score gauge creation
+    function createScoreGauge(score, size = 'medium') {
+      const dimensions = {
+        small: { width: 80, height: 80, strokeWidth: 8 },
+        medium: { width: 120, height: 120, strokeWidth: 10 },
+        large: { width: 200, height: 200, strokeWidth: 12 }
+      };
+
+      const dim = dimensions[size];
+      const radius = (dim.width - dim.strokeWidth) / 2;
+      const circumference = radius * 2 * Math.PI;
+      const strokeDasharray = `${(score / 100) * circumference} ${circumference}`;
+      const color = getScoreColor(score);
+
+      return `
+        <div class="relative inline-flex items-center justify-center">
+          <svg width="${dim.width}" height="${dim.height}" class="transform -rotate-90">
+            <circle cx="${dim.width / 2}" cy="${dim.height / 2}" r="${radius}" 
+                    stroke="#374151" stroke-width="${dim.strokeWidth}" fill="transparent" />
+            <circle cx="${dim.width / 2}" cy="${dim.height / 2}" r="${radius}" 
+                    stroke="${color}" stroke-width="${dim.strokeWidth}" fill="transparent"
+                    stroke-linecap="round" stroke-dasharray="${strokeDasharray}"
+                    style="filter: drop-shadow(0 0 10px ${color}30);" />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span class="font-bold ${size === 'large' ? 'text-3xl' : size === 'medium' ? 'text-xl' : 'text-lg'}"
+                  style="color: ${color};">
+              ${Math.round(score)}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Diagnostic form functions
+    function renderSection() {
+      const section = sections[currentSection];
+      
+      // Update section header
+      document.getElementById('sectionIcon').textContent = section.icon;
+      document.getElementById('sectionTitle').textContent = section.title;
+      document.getElementById('sectionDescription').textContent = section.description;
+      document.getElementById('sectionCounter').textContent = `Section ${currentSection + 1} of ${sections.length}`;
+      
+      // Update progress
+      const progress = ((currentSection + 1) / sections.length) * 100;
+      document.getElementById('progressFill').style.width = `${progress}%`;
+      
+      // Render questions
+      const questionsContainer = document.getElementById('questionsContainer');
+      questionsContainer.innerHTML = '';
+      
+      section.questions.forEach((question, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'rounded-xl p-6 relative';
+        questionDiv.style.background = 'rgba(10, 26, 21, 0.5)';
+        
+        questionDiv.innerHTML = `
+          <div class="flex items-start justify-between mb-4">
+            <h4 class="text-lg font-semibold pr-4">${question.text}</h4>
+            <button class="tooltip-btn cursor-pointer" style="color: #00FF95; font-size: 18px;"
+                    onmouseover="showTooltip(event, '${question.tooltip}')"
+                    onmouseout="hideTooltip()">
+              ❓
+            </button>
+          </div>
+          <div class="flex gap-3">
+            ${[
+              { value: 20, label: 'Yes', color: 'background: #00FF95; color: black;' },
+              { value: 10, label: 'Not Sure', color: 'background: #eab308; color: black;' },
+              { value: 0, label: 'No', color: 'background: #ef4444; color: white;' }
+            ].map(option => `
+              <button class="flex-1 py-3 px-4 rounded-lg font-semibold transition-all duration-200 answer-btn"
+                      data-question="${question.id}" data-value="${option.value}"
+                      onclick="handleAnswer('${question.id}', ${option.value})"
+                      style="${answers[question.id] === option.value ? option.color + ' box-shadow: 0 4px 12px rgba(0,0,0,0.2);' : 'background: #374151; color: #d1d5db;'}">
+                ${option.label}
+                ${answers[question.id] === option.value ? ' ✓' : ''}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        
+        questionsContainer.appendChild(questionDiv);
+      });
+      
+      updateNavigationButtons();
+    }
+
+    function handleAnswer(questionId, score) {
+      answers[questionId] = score;
+      renderSection(); // Re-render to update button states
+    }
+
+    function showTooltip(event, text) {
+      const tooltip = document.createElement('div');
+      tooltip.className = 'tooltip show';
+      tooltip.textContent = text;
+      tooltip.style.position = 'absolute';
+      tooltip.style.top = (event.target.offsetTop + 30) + 'px';
+      tooltip.style.right = '0px';
+      tooltip.style.zIndex = '1000';
+      event.target.parentNode.appendChild(tooltip);
+    }
+
+    function hideTooltip() {
+      const tooltips = document.querySelectorAll('.tooltip');
+      tooltips.forEach(tooltip => tooltip.remove());
+    }
+
+    function updateNavigationButtons() {
+      const section = sections[currentSection];
+      const isComplete = section.questions.every(q => answers[q.id] !== undefined);
+      
+      document.getElementById('prevBtn').disabled = currentSection === 0;
+      document.getElementById('nextBtn').disabled = !isComplete;
+      document.getElementById('nextBtn').textContent = 
+        currentSection === sections.length - 1 ? 'Get Results →' : 'Next →';
+    }
+
+    function previousSection() {
+      if (currentSection > 0) {
+        currentSection--;
+        renderSection();
+      }
+    }
+
+    function nextSection() {
+      const section = sections[currentSection];
+      const isComplete = section.questions.every(q => answers[q.id] !== undefined);
+      
+      if (!isComplete) return;
+      
+      if (currentSection < sections.length - 1) {
+        currentSection++;
+        renderSection();
+      } else {
+        calculateScores();
+        showResults();
+      }
+    }
+
+    function calculateScores() {
+      sections.forEach(section => {
+        const sectionAnswers = section.questions.map(q => answers[q.id] || 0);
+        scores[section.id] = sectionAnswers.reduce((sum, score) => sum + score, 0);
+      });
+    }
+
+    function showResults() {
+      showSection('resultsPanel');
+      
+      const overallScore = Object.values(scores).reduce((sum, score) => sum + score, 0) / 4;
+      
+      // Update overall score
+      document.getElementById('overallScoreGauge').innerHTML = createScoreGauge(overallScore, 'large');
+      document.getElementById('overallScoreLevel').textContent = getScoreLevel(overallScore);
+      document.getElementById('overallScoreLevel').style.color = getScoreColor(overallScore);
+      
+      // Update section scores
+      const sectionScoresContainer = document.getElementById('sectionScores');
+      sectionScoresContainer.innerHTML = '';
+      
+      sections.forEach(section => {
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'glassmorphism rounded-xl p-6 text-center';
+        sectionDiv.innerHTML = `
+          <div class="text-4xl mb-3">${section.icon}</div>
+          <h4 class="text-lg font-semibold mb-4">${section.title}</h4>
+          ${createScoreGauge(scores[section.id], 'medium')}
+          <div class="mt-3 font-semibold" style="color: ${getScoreColor(scores[section.id])};">
+            ${getScoreLevel(scores[section.id])}
+          </div>
+        `;
+        sectionScoresContainer.appendChild(sectionDiv);
+      });
+      
+      // Update recommendations
+      const recommendationsGrid = document.getElementById('recommendationsGrid');
+      recommendationsGrid.innerHTML = '';
+      
+      sections.forEach(section => {
+        const score = scores[section.id];
+        const recs = getRecommendationsForScore(score, section.id);
+        const priority = getPriorityLevel(score);
+        
+        const recDiv = document.createElement('div');
+        recDiv.className = 'rounded-xl p-6';
+        recDiv.style.background = 'rgba(10, 26, 21, 0.5)';
+        recDiv.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${section.icon}</span>
+              <h4 class="text-lg font-semibold">${section.title}</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-medium" style="color: ${priority.color};">
+                ${priority.level}
+              </span>
+            </div>
+          </div>
+          <ul class="space-y-2">
+            ${recs.slice(0, 3).map(rec => `
+              <li class="flex items-start gap-2 text-sm text-gray-300">
+                <span style="color: #00FF95; margin-top: 4px;">•</span>
+                ${rec}
+              </li>
+            `).join('')}
+          </ul>
+          ${recs.length > 3 ? `
+            <p class="text-xs text-gray-500 mt-3">
+              +${recs.length - 3} more recommendations in full report
+            </p>
+          ` : ''}
+        `;
+        recommendationsGrid.appendChild(recDiv);
+      });
+      
+      // Trigger confetti for high scores
+      if (overallScore >= 80) {
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#00FF95', '#004430', '#ffffff']
+        });
+      }
+    }
+
+    function showUserInfoForm() {
+      showSection('userInfoForm');
+    }
+
+    function submitForm(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const website = document.getElementById('website').value;
+      
+      // Validate form
+      let isValid = true;
+      
+      if (!name.trim()) {
+        document.getElementById('nameError').textContent = 'Name is required';
+        document.getElementById('nameError').classList.remove('hidden');
+        isValid = false;
+      } else {
+        document.getElementById('nameError').classList.add('hidden');
+      }
+      
+      if (!email.trim()) {
+        document.getElementById('emailError').textContent = 'Email is required';
+        document.getElementById('emailError').classList.remove('hidden');
+        isValid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('emailError').textContent = 'Please enter a valid email address';
+        document.getElementById('emailError').classList.remove('hidden');
+        isValid = false;
+      } else {
+        document.getElementById('emailError').classList.add('hidden');
+      }
+      
+      if (!website.trim()) {
+        document.getElementById('websiteError').textContent = 'Website URL is required';
+        document.getElementById('websiteError').classList.remove('hidden');
+        isValid = false;
+      } else if (!/^https?:\/\/.+/.test(website)) {
+        document.getElementById('websiteError').textContent = 'Please enter a valid URL (including http:// or https://)';
+        document.getElementById('websiteError').classList.remove('hidden');
+        isValid = false;
+      } else {
+        document.getElementById('websiteError').classList.add('hidden');
+      }
+      
+      if (!isValid) return;
+      
+      // Create submission
+      const overallScore = Object.values(scores).reduce((sum, score) => sum + score, 0) / 4;
+      submission = {
+        id: Date.now().toString(),
+        name: name,
+        email: email,
+        website: website,
+        scores: scores,
+        overallScore: overallScore,
+        date: new Date().toISOString()
+      };
+      
+      // Save submission
+      saveSubmission(submission);
+      
+      // Send email notification
+      sendEmailNotification(submission);
+      
+      showSection('completeScreen');
+      showToast('Report Generated!', 'Your website health check report is ready for download.');
+    }
+
+    function sendEmailNotification(submissionData) {
+      const templateParams = {
+        to_email: 'connect@amirjahangir.online',
+        from_name: submissionData.name,
+        from_email: submissionData.email,
+        website_url: submissionData.website,
+        overall_score: submissionData.overallScore.toFixed(1),
+        performance_score: submissionData.scores.performance,
+        security_score: submissionData.scores.security,
+        seo_score: submissionData.scores.seo,
+        ux_score: submissionData.scores.ux,
+        submission_date: new Date(submissionData.date).toLocaleString()
+      };
+
+      // Replace 'YOUR_SERVICE_ID' and 'YOUR_TEMPLATE_ID' with your actual EmailJS service and template IDs
+      emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', templateParams)
+        .then(function(response) {
+          console.log('Email sent successfully:', response);
+        }, function(error) {
+          console.log('Email send failed:', error);
+        });
+    }
+
+    function downloadPDF() {
+      if (!submission) return;
+      
+      const htmlContent = generatePDFContent(submission);
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `website-health-report-${submission.name.replace(/\s+/g, '-').toLowerCase()}.html`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      showToast('PDF Downloaded', 'Your branded report has been downloaded successfully.');
+    }
+
+    function generatePDFContent(submissionData) {
+      return `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>Website Health Report - ${submissionData.name}</title>
+          <style>
+            @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+            
+            * {
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
+            }
+            
+            body {
+              font-family: 'Poppins', sans-serif;
+              background: linear-gradient(135deg, #0A1A15 0%, #004430 50%, #0A1A15 100%);
+              color: white;
+              line-height: 1.6;
+              padding: 40px;
+            }
+            
+            .header {
+              text-align: center;
+              margin-bottom: 40px;
+              border-bottom: 2px solid #00FF95;
+              padding-bottom: 30px;
+            }
+            
+            .logo {
+              width: 80px;
+              height: 80px;
+              background: linear-gradient(135deg, #00FF95, #004430);
+              border-radius: 16px;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 32px;
+              font-weight: bold;
+              color: black;
+              margin-bottom: 20px;
+            }
+            
+            .title {
+              font-size: 36px;
+              font-weight: 700;
+              color: #00FF95;
+              margin-bottom: 10px;
+            }
+            
+            .subtitle {
+              font-size: 18px;
+              color: #cccccc;
+            }
+            
+            .client-info {
+              background: rgba(0, 68, 48, 0.3);
+              border: 1px solid rgba(0, 255, 149, 0.3);
+              border-radius: 16px;
+              padding: 30px;
+              margin-bottom: 40px;
+            }
+            
+            .info-grid {
+              display: grid;
+              grid-template-columns: repeat(2, 1fr);
+              gap: 20px;
+            }
+            
+            .info-item {
+              text-align: center;
+            }
+            
+            .info-label {
+              font-size: 14px;
+              color: #888;
+              margin-bottom: 5px;
+            }
+            
+            .info-value {
+              font-size: 18px;
+              font-weight: 600;
+              color: #00FF95;
+            }
+            
+            .overall-score {
+              text-align: center;
+              background: rgba(0, 255, 149, 0.1);
+              border: 1px solid rgba(0, 255, 149, 0.3);
+              border-radius: 16px;
+              padding: 40px;
+              margin-bottom: 40px;
+            }
+            
+            .score-circle {
+              width: 150px;
+              height: 150px;
+              border-radius: 50%;
+              background: conic-gradient(#00FF95 ${submissionData.overallScore * 3.6}deg, #374151 0deg);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              margin: 0 auto 20px;
+              position: relative;
+            }
+            
+            .score-circle::before {
+              content: '';
+              width: 120px;
+              height: 120px;
+              background: #0A1A15;
+              border-radius: 50%;
+              position: absolute;
+            }
+            
+            .score-value {
+              font-size: 48px;
+              font-weight: 700;
+              color: #00FF95;
+              z-index: 1;
+            }
+            
+            .sections-grid {
+              display: grid;
+              grid-template-columns: repeat(2, 1fr);
+              gap: 30px;
+              margin-bottom: 40px;
+            }
+            
+            .section-card {
+              background: rgba(0, 68, 48, 0.2);
+              border: 1px solid rgba(0, 255, 149, 0.3);
+              border-radius: 16px;
+              padding: 30px;
+              text-align: center;
+            }
+            
+            .section-icon {
+              font-size: 48px;
+              margin-bottom: 15px;
+            }
+            
+            .section-title {
+              font-size: 20px;
+              font-weight: 600;
+              margin-bottom: 15px;
+            }
+            
+            .section-score {
+              font-size: 36px;
+              font-weight: 700;
+              margin-bottom: 10px;
+            }
+            
+            .score-excellent { color: #00FF95; }
+            .score-good { color: #facc15; }
+            .score-fair { color: #fb923c; }
+            .score-poor { color: #ef4444; }
+            
+            .recommendations {
+              background: rgba(10, 26, 21, 0.5);
+              border: 1px solid rgba(0, 255, 149, 0.3);
+              border-radius: 16px;
+              padding: 30px;
+              margin-bottom: 40px;
+            }
+            
+            .recommendations h3 {
+              font-size: 24px;
+              font-weight: 600;
+              color: #00FF95;
+              margin-bottom: 20px;
+              text-align: center;
+            }
+            
+            .rec-section {
+              margin-bottom: 25px;
+            }
+            
+            .rec-section h4 {
+              font-size: 18px;
+              font-weight: 600;
+              margin-bottom: 10px;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+            }
+            
+            .rec-list {
+              list-style: none;
+            }
+            
+            .rec-list li {
+              margin-bottom: 8px;
+              padding-left: 20px;
+              position: relative;
+            }
+            
+            .rec-list li::before {
+              content: '•';
+              color: #00FF95;
+              position: absolute;
+              left: 0;
+            }
+            
+            .footer {
+              text-align: center;
+              border-top: 2px solid #00FF95;
+              padding-top: 30px;
+              margin-top: 40px;
+            }
+            
+            .signature {
+              font-size: 18px;
+              color: #00FF95;
+              margin-bottom: 10px;
+            }
+            
+            .amir-branding {
+              font-size: 14px;
+              color: #888;
+            }
+            
+            .contact-links {
+              margin-top: 20px;
+              font-size: 14px;
+            }
+            
+            .contact-links a {
+              color: #00FF95;
+              text-decoration: none;
+              margin: 0 10px;
+            }
+            
+            @media print {
+              body { background: white; color: black; }
+              .header, .overall-score, .client-info, .section-card, .recommendations, .footer {
+                background: white !important;
+                border-color: #00FF95 !important;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="logo">A</div>
+            <h1 class="title">Website Health Report</h1>
+            <p class="subtitle">Professional Analysis & Recommendations</p>
+          </div>
+          
+          <div class="client-info">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">Client Name</div>
+                <div class="info-value">${submissionData.name}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Website</div>
+                <div class="info-value">${submissionData.website}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Email</div>
+                <div class="info-value">${submissionData.email}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Report Date</div>
+                <div class="info-value">${new Date(submissionData.date).toLocaleDateString()}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="overall-score">
+            <h2>Overall Health Score</h2>
+            <div class="score-circle">
+              <span class="score-value">${Math.round(submissionData.overallScore)}</span>
+            </div>
+            <p>${getScoreLevel(submissionData.overallScore)}</p>
+          </div>
+          
+          <div class="sections-grid">
+            <div class="section-card">
+              <div class="section-icon">⚡</div>
+              <h3 class="section-title">Performance</h3>
+              <div class="section-score ${getScoreClass(submissionData.scores.performance)}">${submissionData.scores.performance}</div>
+              <p>${getScoreLevel(submissionData.scores.performance)}</p>
+            </div>
+            
+            <div class="section-card">
+              <div class="section-icon">🛡️</div>
+              <h3 class="section-title">Security</h3>
+              <div class="section-score ${getScoreClass(submissionData.scores.security)}">${submissionData.scores.security}</div>
+              <p>${getScoreLevel(submissionData.scores.security)}</p>
+            </div>
+            
+            <div class="section-card">
+              <div class="section-icon">📈</div>
+              <h3 class="section-title">SEO</h3>
+              <div class="section-score ${getScoreClass(submissionData.scores.seo)}">${submissionData.scores.seo}</div>
+              <p>${getScoreLevel(submissionData.scores.seo)}</p>
+            </div>
+            
+            <div class="section-card">
+              <div class="section-icon">🎨</div>
+              <h3 class="section-title">User Experience</h3>
+              <div class="section-score ${getScoreClass(submissionData.scores.ux)}">${submissionData.scores.ux}</div>
+              <p>${getScoreLevel(submissionData.scores.ux)}</p>
+            </div>
+          </div>
+          
+          <div class="recommendations">
+            <h3>Professional Recommendations</h3>
+            
+            <div class="rec-section">
+              <h4>⚡ Performance Improvements</h4>
+              <ul class="rec-list">
+                <li>Optimize images using WebP format and compression</li>
+                <li>Implement browser caching for static resources</li>
+                <li>Minify CSS and JavaScript files</li>
+                <li>Use a Content Delivery Network (CDN)</li>
+                <li>Enable Gzip compression on your server</li>
+              </ul>
+            </div>
+            
+            <div class="rec-section">
+              <h4>🛡️ Security Enhancements</h4>
+              <ul class="rec-list">
+                <li>Ensure SSL certificate is properly configured</li>
+                <li>Keep WordPress core and plugins updated</li>
+                <li>Install a reputable security plugin</li>
+                <li>Use strong, unique passwords for all accounts</li>
+                <li>Enable two-factor authentication</li>
+              </ul>
+            </div>
+            
+            <div class="rec-section">
+              <h4>📈 SEO Optimizations</h4>
+              <ul class="rec-list">
+                <li>Optimize meta titles and descriptions</li>
+                <li>Create and submit XML sitemap</li>
+                <li>Ensure mobile responsiveness</li>
+                <li>Implement structured data markup</li>
+                <li>Fix broken links and 404 errors</li>
+              </ul>
+            </div>
+            
+            <div class="rec-section">
+              <h4>🎨 UX Improvements</h4>
+              <ul class="rec-list">
+                <li>Simplify navigation structure</li>
+                <li>Make contact information easily accessible</li>
+                <li>Add clear call-to-action buttons</li>
+                <li>Improve page readability and typography</li>
+                <li>Optimize form usability</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="footer">
+            <div class="signature">Generated by Amiracle</div>
+            <div class="amir-branding">
+              Professional Website Health Analysis<br>
+              Built with expertise by Muhammad AMIR
+            </div>
+            <div class="contact-links">
+              <strong>Connect with Muhammad AMIR:</strong><br>
+              <a href="https://amirjahangir.online">Portfolio: amirjahangir.online</a> |
+              <a href="https://www.linkedin.com/in/amir-jahangir-a142ab2b8/">LinkedIn</a> |
+              <a href="https://api.whatsapp.com/send/?phone=923287952799&text=Hi+AMiR%2C+I+just+visited+your+portfolio+and+I%27m+interested+in+working+with+you.+Let%27s+talk%21&type=phone_number&app_absent=0">WhatsApp</a>
+            </div>
+          </div>
+        </body>
+        </html>
+      `;
+    }
+
+    function getScoreClass(score) {
+      if (score >= 80) return 'score-excellent';
+      if (score >= 60) return 'score-good';
+      if (score >= 40) return 'score-fair';
+      return 'score-poor';
+    }
+
+    function startOver() {
+      resetApp();
+    }
+
+    function resetApp() {
+      currentSection = 0;
+      answers = {};
+      scores = { performance: 0, security: 0, seo: 0, ux: 0 };
+      submission = null;
+      selectedSubmission = null;
+      showSection('diagnosticForm');
+      renderSection();
+    }
+
+    // Admin functions
+    function loadAdminPanel() {
+      showSection('adminPanel');
+      
+      const submissions = getSubmissions().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      const totalSubmissions = submissions.length;
+      const avgOverallScore = submissions.length > 0 
+        ? submissions.reduce((sum, sub) => sum + sub.overallScore, 0) / submissions.length 
+        : 0;
+      
+      // Update stats
+      const adminStats = document.getElementById('adminStats');
+      adminStats.innerHTML = `
+        <div class="glassmorphism rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-2">
+            <svg class="w-6 h-6" style="color: #00FF95;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+            </svg>
+            <h3 class="text-lg font-semibold">Total Submissions</h3>
+          </div>
+          <p class="text-3xl font-bold" style="color: #00FF95;">${totalSubmissions}</p>
+        </div>
+
+        <div class="glassmorphism rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-2">
+            <svg class="w-6 h-6" style="color: #00FF95;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+            </svg>
+            <h3 class="text-lg font-semibold">Average Score</h3>
+          </div>
+          <p class="text-3xl font-bold" style="color: ${getScoreColor(avgOverallScore)};">
+            ${avgOverallScore.toFixed(1)}
+          </p>
+        </div>
+
+        <div class="glassmorphism rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-2">
+            <svg class="w-6 h-6" style="color: #00FF95;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <h3 class="text-lg font-semibold">Latest Submission</h3>
+          </div>
+          <p class="text-lg text-gray-300">
+            ${submissions.length > 0 
+              ? new Date(submissions[0].date).toLocaleDateString()
+              : 'No submissions'
+            }
+          </p>
+        </div>
+      `;
+      
+      // Update submissions list
+      const submissionsList = document.getElementById('submissionsList');
+      if (submissions.length === 0) {
+        submissionsList.innerHTML = `
+          <div class="glassmorphism rounded-2xl p-8 text-center">
+            <h3 class="text-xl font-semibold mb-4" style="color: #00FF95;">No Submissions Yet</h3>
+            <p class="text-gray-400">
+              Website health check submissions will appear here once users complete the diagnostic form.
+            </p>
+          </div>
+        `;
+      } else {
+        submissionsList.innerHTML = submissions.map(sub => `
+          <div class="glassmorphism rounded-xl p-4 cursor-pointer transition-all hover:shadow-lg ${
+            selectedSubmission?.id === sub.id ? 'ring-2 ring-green-400' : ''
+          }" onclick="selectSubmission('${sub.id}')">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-semibold" style="color: #00FF95;">${sub.name}</h3>
+              <span class="px-2 py-1 rounded-full text-sm font-medium" 
+                    style="background: ${getScoreBg(sub.overallScore)}; color: ${getScoreColor(sub.overallScore)};">
+                ${sub.overallScore.toFixed(0)}
+              </span>
+            </div>
+            <div class="flex items-center gap-4 text-sm text-gray-400">
+              <div class="flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                ${sub.email}
+              </div>
+            </div>
+            <div class="flex items-center gap-4 text-sm text-gray-400 mt-1">
+              <div class="flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9"></path>
+                </svg>
+                ${sub.website}
+              </div>
+              <div class="flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                ${new Date(sub.date).toLocaleDateString()}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectSubmission(id) {
+      const submissions = getSubmissions();
+      selectedSubmission = submissions.find(sub => sub.id === id);
+      
+      if (selectedSubmission) {
+        const submissionDetails = document.getElementById('submissionDetails');
+        submissionDetails.innerHTML = `
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-semibold">Submission Details</h3>
+            <button onclick="downloadSubmissionPDF('${selectedSubmission.id}')" 
+                    class="btn-primary text-sm px-4 py-2">
+              📄 Download PDF
+            </button>
+          </div>
+
+          <div class="glassmorphism rounded-xl p-6">
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div>
+                <label class="text-sm text-gray-400">Name</label>
+                <p class="text-lg font-semibold" style="color: #00FF95;">${selectedSubmission.name}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Email</label>
+                <p class="text-lg">${selectedSubmission.email}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Website</label>
+                <p class="text-lg">${selectedSubmission.website}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Date</label>
+                <p class="text-lg">${new Date(selectedSubmission.date).toLocaleString()}</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <h4 class="text-lg font-semibold mb-4">Scores Breakdown</h4>
+              
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex items-center justify-between p-3 rounded-lg" style="background: rgba(10, 26, 21, 0.5);">
+                  <div class="flex items-center gap-2">
+                    <span>⚡</span>
+                    <span>Performance</span>
+                  </div>
+                  <span class="font-bold" style="color: ${getScoreColor(selectedSubmission.scores.performance)};">
+                    ${selectedSubmission.scores.performance}
+                  </span>
+                </div>
+                
+                <div class="flex items-center justify-between p-3 rounded-lg" style="background: rgba(10, 26, 21, 0.5);">
+                  <div class="flex items-center gap-2">
+                    <span>🛡️</span>
+                    <span>Security</span>
+                  </div>
+                  <span class="font-bold" style="color: ${getScoreColor(selectedSubmission.scores.security)};">
+                    ${selectedSubmission.scores.security}
+                  </span>
+                </div>
+                
+                <div class="flex items-center justify-between p-3 rounded-lg" style="background: rgba(10, 26, 21, 0.5);">
+                  <div class="flex items-center gap-2">
+                    <span>📈</span>
+                    <span>SEO</span>
+                  </div>
+                  <span class="font-bold" style="color: ${getScoreColor(selectedSubmission.scores.seo)};">
+                    ${selectedSubmission.scores.seo}
+                  </span>
+                </div>
+                
+                <div class="flex items-center justify-between p-3 rounded-lg" style="background: rgba(10, 26, 21, 0.5);">
+                  <div class="flex items-center gap-2">
+                    <span>🎨</span>
+                    <span>UX</span>
+                  </div>
+                  <span class="font-bold" style="color: ${getScoreColor(selectedSubmission.scores.ux)};">
+                    ${selectedSubmission.scores.ux}
+                  </span>
+                </div>
+              </div>
+
+              <div class="text-center p-4 glassmorphism rounded-lg">
+                <h5 class="text-lg font-semibold mb-2">Overall Score</h5>
+                <div class="text-4xl font-bold" style="color: ${getScoreColor(selectedSubmission.overallScore)};">
+                  ${selectedSubmission.overallScore.toFixed(1)}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Update the submissions list to show selection
+        loadAdminPanel();
+      }
+    }
+
+    function downloadSubmissionPDF(id) {
+      const submissions = getSubmissions();
+      const sub = submissions.find(s => s.id === id);
+      if (sub) {
+        const htmlContent = generatePDFContent(sub);
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `website-health-report-${sub.name.replace(/\s+/g, '-').toLowerCase()}.html`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        showToast('PDF Downloaded', `Report for ${sub.name} downloaded successfully.`);
+      }
+    }
+
+    // Check for admin access
+    function checkAdminAccess() {
+      if (window.location.pathname === '/admin' || window.location.hash === '#admin') {
+        loadAdminPanel();
+      }
+    }
+
+    // Initialize app
+    function initApp() {
+      checkAdminAccess();
+      if (!document.getElementById('adminPanel').classList.contains('hidden')) {
+        return; // Already showing admin panel
+      }
+      
+      showSection('diagnosticForm');
+      renderSection();
+    }
+
+    // Event listeners
+    window.addEventListener('hashchange', checkAdminAccess);
+    window.addEventListener('load', initApp);
+
+    // Make functions available globally for onclick handlers
+    window.resetApp = resetApp;
+    window.previousSection = previousSection;
+    window.nextSection = nextSection;
+    window.handleAnswer = handleAnswer;
+    window.showUserInfoForm = showUserInfoForm;
+    window.submitForm = submitForm;
+    window.downloadPDF = downloadPDF;
+    window.startOver = startOver;
+    window.loadAdminPanel = loadAdminPanel;
+    window.selectSubmission = selectSubmission;
+    window.downloadSubmissionPDF = downloadSubmissionPDF;
+    window.clearAllSubmissions = clearAllSubmissions;
+    window.showTooltip = showTooltip;
+    window.hideTooltip = hideTooltip;
+  </script>
+</body>
+</html>
